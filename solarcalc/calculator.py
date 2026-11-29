@@ -51,7 +51,7 @@ class SolarCalculator:
         sun_hours = self.REGIONS[region]
         panels_count = math.floor(area / self.PANEL_AREA)
         total_power_kw = round(panels_count * self.PANEL_POWER_KW, 2)
-        monthly_kwh = round(total_power_kw * sun_hours * 30, 2)
+        monthly_kwh = round(total_power_kw * sun_hours * 30 * self.EFFICIENCY, 2)
         yearly_kwh = round(monthly_kwh * 12, 2)
         monthly_savings_uah = round(monthly_kwh * tariff, 2)
         yearly_savings_uah = monthly_savings_uah * 12
