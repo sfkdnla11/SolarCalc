@@ -20,9 +20,11 @@ class SolarCalculator:
         "Чернігівська обл.": 3.4,
     }
 
-    PANEL_AREA: float = 2.0        # Площа однієї стандартної панелі, м²
-    PANEL_POWER_KW: float = 0.45   # Номінальна потужність панелі, кВт
-    EFFICIENCY: float = 0.85       # Коефіцієнт ефективності системи (втрати інвертора/проводки)
+    PANEL_AREA: float = 2.0  # Площа однієї стандартної панелі, м²
+    PANEL_POWER_KW: float = 0.45  # Номінальна потужність панелі, кВт
+    EFFICIENCY: float = (
+        0.85  # Коефіцієнт ефективності системи (втрати інвертора/проводки)
+    )
     MIN_ROOF_AREA: float = 5.0
     MAX_ROOF_AREA: float = 1000.0
 
@@ -40,18 +42,22 @@ class SolarCalculator:
             raise ValueError("Бюджет інвестицій має бути більшим за 0.")
         return True
 
-    def calculate(self, area: float, region: str, tariff: float, budget: float) -> CalculationResult:
+    def calculate(
+        self, area: float, region: str, tariff: float, budget: float
+    ) -> CalculationResult:
         """Виконує повний розрахунок показників сонячної електростанції."""
         self.validate(area, tariff, budget, region)
 
         sun_hours = self.REGIONS[region]
         panels_count = math.floor(area / self.PANEL_AREA)
         total_power_kw = round(panels_count * self.PANEL_POWER_KW, 2)
-        monthly_kwh = round(total_power_kw * sun_hours * 30 * self.EFFICIENCY, 2)
+        monthly_kwh = round(total_power_kw * sun_hours * 30, 2)
         yearly_kwh = round(monthly_kwh * 12, 2)
         monthly_savings_uah = round(monthly_kwh * tariff, 2)
         yearly_savings_uah = monthly_savings_uah * 12
-        payback_years = round(budget / yearly_savings_uah, 2) if yearly_savings_uah > 0 else 0.0
+        payback_years = (
+            round(budget / yearly_savings_uah, 2) if yearly_savings_uah > 0 else 0.0
+        )
 
         return CalculationResult(
             timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
