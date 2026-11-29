@@ -1,0 +1,53 @@
+name: SolarCalc CI/CD Pipeline
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print author information
+        run: |
+          echo "=============================================="
+          echo "Проєкт: SolarCalc"
+          echo "Автор:  Данелія Софіко Ісідорівна (гр. КВ-41)"
+          echo "ВНЗ:    КПІ ім. Ігоря Сікорського, ФПМ, СПСКС"
+          echo "=============================================="
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s tests -v
+
+      - name: Build application package
+        run: |
+          python -m compileall -q solarcalc main.py
+          mkdir -p dist
+          zip -r "dist/SolarCalc-v1.0.${{ github.run_number }}.zip" main.py solarcalc README.md
+          ls -lh dist/
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: SolarCalc v1.0.${{ github.run_number }}
+          body: |
+            Автоматичний реліз додатка **SolarCalc**, зібраний через GitHub Actions.
+            - **Автор:** Данелія Софіко Ісідорівна (ст. гр. КВ-41)
+            - **Коміт:** ${{ github.sha }}
+          files: dist/SolarCalc-v1.0.${{ github.run_number }}.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
