@@ -1,5 +1,6 @@
 import math
 from datetime import datetime
+
 from solarcalc.models import CalculationResult
 
 
