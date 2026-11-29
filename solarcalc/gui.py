@@ -138,6 +138,7 @@ class SolarCalcApp:
             messagebox.showerror(
                 "Помилка вводу", "Будь ласка, введіть коректні числові значення."
             )
+
             return
 
         region = self.region_var.get()
